@@ -1,11 +1,12 @@
 from collections.abc import Callable
 from dataclasses import asdict
+from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app import anteater, ucr
+from app import anteater, banner
 from app.anteater import CourseNotFound, SectionData, SourceUnavailable
 from app.auth import current_user
 from app.db import get_db
@@ -17,7 +18,11 @@ router = APIRouter(prefix="/schedule", tags=["schedule"])
 
 Fetcher = Callable[[str, str], SectionData]
 
-FETCHERS: dict[str, Fetcher] = {"uci": anteater.fetch_section, "ucr": ucr.fetch_section}
+FETCHERS: dict[str, Fetcher] = {
+    "uci": anteater.fetch_section,
+    "ucr": partial(banner.fetch_section, base_url=banner.UCR_URL, codes=banner.QUARTER_CODES),
+    "ucm": partial(banner.fetch_section, base_url=banner.UCM_URL, codes=banner.SEMESTER_CODES),
+}
 
 
 def get_fetcher(me: User = Depends(current_user)) -> Fetcher:
