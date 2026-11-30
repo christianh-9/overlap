@@ -34,7 +34,7 @@ def my_schedule(me: User = Depends(current_user), db: Session = Depends(get_db))
     return db.scalars(
         select(Course)
         .join(Enrollment, Enrollment.course_id == Course.id)
-        .where(Enrollment.user_id == me.id, Course.term == current_term())
+        .where(Enrollment.user_id == me.id, Course.term == current_term(me.campus))
         .options(selectinload(Course.meetings))
     ).all()
 
@@ -46,7 +46,7 @@ def add_course(
     db: Session = Depends(get_db),
     fetch: Fetcher = Depends(get_fetcher),
 ):
-    term = current_term()
+    term = current_term(me.campus)
     course = db.scalar(
         select(Course).where(
             Course.campus_id == me.campus_id,
@@ -94,7 +94,7 @@ def drop_course(course_id: int, me: User = Depends(current_user), db: Session = 
 def my_hours(me: User = Depends(current_user), db: Session = Depends(get_db)):
     return db.scalars(
         select(CampusHours)
-        .where(CampusHours.user_id == me.id, CampusHours.term == current_term())
+        .where(CampusHours.user_id == me.id, CampusHours.term == current_term(me.campus))
         .order_by(CampusHours.weekday)
     ).all()
 
@@ -106,7 +106,7 @@ def set_hours(
     me: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
-    term = current_term()
+    term = current_term(me.campus)
     hours = db.get(CampusHours, (me.id, term, weekday))
     if hours is None:
         hours = CampusHours(user_id=me.id, term=term, weekday=weekday)
@@ -121,7 +121,7 @@ def set_hours(
 def clear_hours(
     weekday: int = Path(ge=0, le=6), me: User = Depends(current_user), db: Session = Depends(get_db)
 ):
-    hours = db.get(CampusHours, (me.id, current_term(), weekday))
+    hours = db.get(CampusHours, (me.id, current_term(me.campus), weekday))
     if hours is not None:
         db.delete(hours)
         db.commit()

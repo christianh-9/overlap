@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app.config import settings
+from app.models import Campus
 
 CALENDAR_URL = "https://anteaterapi.com/v2/rest/calendar/all"
 REGULAR_QUARTERS = ("Winter", "Spring", "Fall")
@@ -62,9 +63,16 @@ def _calendar() -> list[dict] | None:
     return _cache["calendar"]
 
 
-def current_term() -> str:
+def semester_term(today: date) -> str:
+    return f"{today.year}-{'spring' if today.month <= 5 else 'fall'}"
+
+
+def current_term(campus: Campus | None = None) -> str:
     if settings.current_term:
         return settings.current_term
     today = _today()
+
+    if campus is not None and campus.term_system == "semester":
+        return semester_term(today)
     calendar = _calendar()
     return (calendar and term_for(today, calendar)) or month_term(today)

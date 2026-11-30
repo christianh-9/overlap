@@ -1,11 +1,12 @@
 from datetime import date
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from app import terms
 from app.config import settings
-from app.terms import month_term, term_for, term_label
+from app.terms import month_term, semester_term, term_for, term_label
 
 # dates from Anteater API's /calendar/all
 CALENDAR = [
@@ -111,3 +112,21 @@ def test_failed_fetch_waits_before_trying_again(auto):
     auto["now"] += terms.RETRY_AFTER
     terms.current_term()
     assert auto["fetches"] == 2
+
+
+@pytest.mark.parametrize(
+    ("today", "expected"),
+    [
+        (date(2027, 1, 10), "2027-spring"),
+        (date(2027, 5, 20), "2027-spring"),
+        (date(2027, 6, 1), "2027-fall"),
+        (date(2026, 12, 15), "2026-fall"),
+    ],
+)
+def test_semester_term(today, expected):
+    assert semester_term(today) == expected
+
+
+def test_semester_campus_never_gets_winter(auto):
+    assert terms.current_term(SimpleNamespace(term_system="quarter")) == "2027-winter"
+    assert terms.current_term(SimpleNamespace(term_system="semester")) == "2026-fall"
