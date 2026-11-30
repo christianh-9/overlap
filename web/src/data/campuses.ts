@@ -1,5 +1,5 @@
 import type { components } from '../api/schema'
-import { UCI_MAJORS, UCR_MAJORS } from './majors'
+import { UCI_MAJORS, UCM_MAJORS, UCR_MAJORS } from './majors'
 
 const CAMPUSES = {
   uci: {
@@ -16,6 +16,14 @@ const CAMPUSES = {
     scheduleUrl:
       'https://registrationssb.ucr.edu/StudentRegistrationSsb/ssb/term/termSelection?mode=search',
     majors: UCR_MAJORS,
+  },
+  ucm: {
+    short: 'UC Merced',
+    code: 'CRN',
+    codes: 'CRNs',
+    scheduleUrl:
+      'https://reg-prod.ec.ucmerced.edu/StudentRegistrationSsb/ssb/term/termSelection?mode=search',
+    majors: UCM_MAJORS,
   },
 }
 
