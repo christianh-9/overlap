@@ -4,11 +4,11 @@
 
 Overlap helps college students meet people who are free at the same time they are. You add your classes, and Overlap shows other students at your campus whose gaps between classes line up with yours. If you both wave, you see each other's contact handle. It's built for commuters and transfer students, who often arrive after friend groups have formed.
 
-It's live at **[overlap.christianhong.dev](https://overlap.christianhong.dev)** for UC Irvine and UC Riverside students.
+It's live at **[overlap.christianhong.dev](https://overlap.christianhong.dev)** for UC Irvine, UC Riverside, and UC Merced students.
 
 ## What it does
 
-- **Schedule:** add a class by its section code (UCI) or CRN (UCR). Meeting times are looked up automatically.
+- **Schedule:** add a class by its section code (UCI) or CRN (UCR and UC Merced). Meeting times are looked up automatically.
 - **On-campus hours:** set when you're on campus each weekday, so matching counts the time before your first class and after your last.
 - **Matches:** pick a weekday and see who's free when you are, with the shared windows drawn on a time strip, plus classes, major, or transfer school you have in common.
 - **Waves:** wave at someone, optionally with a short note. When it's mutual, you both see each other's contact handle.
@@ -23,7 +23,7 @@ Students only ever see others at their own campus.
 
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic, and Postgres. Sign-in is by emailed code, with no passwords.
 - **Frontend:** React, Vite, TypeScript, Tailwind, and TanStack Query. API types are generated from the backend's OpenAPI schema, so the two can't drift apart.
-- **Course data:** [Anteater API](https://docs.icssc.club/docs/developer/anteaterapi) for UCI, and UCR's public class search for UCR.
+- **Course data:** [Anteater API](https://docs.icssc.club/docs/developer/anteaterapi) for UCI, and the public class searches at UCR and UC Merced.
 - **Services:** Render (API), Vercel (site), Neon (database), AWS S3 (photos), and Resend (email).
 - **Checks:** every pull request runs backend tests and lint, frontend lint, type check, tests, and build, and confirms the generated API types are current.
 
@@ -52,7 +52,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in with any `@uci.edu` or `@ucr.edu` address. In dev mode, no email is sent; the code appears on the sign-in screen. Photo uploads stay off until you add AWS settings to `.env`.
+Open http://localhost:5173 and sign in with any `@uci.edu`, `@ucr.edu`, or `@ucmerced.edu` address. In dev mode, no email is sent; the code appears on the sign-in screen. Photo uploads stay off until you add AWS settings to `.env`.
 
 ## Checks
 
@@ -81,7 +81,7 @@ After changing the API, run `npm run gen:api` in `web/` and commit the updated `
 app/            backend
   routers/      API endpoints: auth, profiles, schedule, matches, waves, activities, admin
   anteater.py   UCI course lookup
-  ucr.py        UCR course lookup
+  banner.py     UCR and UC Merced course lookup
   matching.py   free time and overlap
   models.py     database tables
   schemas.py    request and response shapes
@@ -121,13 +121,14 @@ Production refuses to start without a real `JWT_SECRET` and `RESEND_API_KEY`.
 
 ## Adding a campus
 
-1. Write a lookup for the campus's class search that returns `SectionData`, like `app/ucr.py`.
+1. Write a lookup for the campus's class search that returns `SectionData`. If the campus uses Banner, like UCR and UC Merced, skip this: add its address and term codes to `app/banner.py`.
 2. Add it to `FETCHERS` in `app/routers/schedule.py`.
-3. Add the campus to `web/src/data/campuses.ts`, with its majors.
-4. Add its row to `app/seed.py`. This opens sign-ups for its email domain, so do it last.
+3. If the campus uses semesters, set `term_system` to `semester` in its seed row.
+4. Add the campus to `web/src/data/campuses.ts`, with its majors, and its email domain to `DOMAINS` in `web/src/pages/SignIn.tsx`.
+5. Add its row to `app/seed.py`. This opens sign-ups for its email domain, so do it last.
 
 ## Credits
 
-UCI course data comes from [Anteater API](https://docs.icssc.club/docs/developer/anteaterapi) by [ICSSC](https://studentcouncil.ics.uci.edu/). UCR course data comes from UCR's public class search.
+UCI course data comes from [Anteater API](https://docs.icssc.club/docs/developer/anteaterapi) by [ICSSC](https://studentcouncil.ics.uci.edu/). UCR and UC Merced course data comes from their public class searches.
 
-Overlap is an independent student project. It isn't affiliated with or endorsed by UC Irvine or UC Riverside.
+Overlap is an independent student project. It isn't affiliated with or endorsed by UC Irvine, UC Riverside, or UC Merced.

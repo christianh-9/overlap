@@ -153,3 +153,15 @@ def test_subjects_with_an_ampersand_get_their_code(monkeypatch):
     monkeypatch.setattr(banner.httpx, "post", post)
     monkeypatch.setattr(banner.httpx, "get", get)
     assert ucr("2026-fall", "30919").dept == "CSE"
+
+
+def test_three_campuses_stay_apart(client, login):
+    students = [login(e) for e in ["alice@uci.edu", "bob@ucr.edu", "cam@ucmerced.edu"]]
+    for headers, name in zip(students, ["Alice", "Bob", "Cam"], strict=True):
+        client.patch("/me", headers=headers, json={"display_name": name})
+        client.post("/schedule/courses", headers=headers, json={"course_code": "34000"})
+        client.post("/schedule/courses", headers=headers, json={"course_code": "44000"})
+
+    for headers in students:
+        assert client.get("/matches?weekday=0", headers=headers).json() == []
+    assert client.get("/me", headers=students[2]).json()["campus"]["slug"] == "ucm"
