@@ -6,14 +6,16 @@ import httpx
 
 from app.anteater import CourseNotFound, MeetingData, SectionData, SourceUnavailable
 
-BASE_URL = "https://registrationssb.ucr.edu/StudentRegistrationSsb/ssb"
+UCR_URL = "https://registrationssb.ucr.edu/StudentRegistrationSsb/ssb"
+UCM_URL = "https://reg-prod.ec.ucmerced.edu/StudentRegistrationSsb/ssb"
 QUARTER_CODES = {"winter": "10", "spring": "20", "fall": "40"}
+SEMESTER_CODES = {"spring": "10", "fall": "30"}
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
-def banner_term(term: str) -> str:
-    year, quarter = term.split("-", 1)
-    return year + QUARTER_CODES[quarter]
+def banner_term(term: str, codes: dict[str, str]) -> str:
+    year, season = term.split("-", 1)
+    return year + codes[season]
 
 
 def parse_time(hhmm: str) -> time:
@@ -46,28 +48,31 @@ def parse_details(page: str) -> tuple[str, str, str]:
     return span(page, "subject"), span(page, "courseNumber"), span(page, "courseTitle")
 
 
-def fetch_section(term: str, crn: str) -> SectionData:
-    params = {"term": banner_term(term), "courseReferenceNumber": crn}
+def fetch_section(term: str, crn: str, *, base_url: str, codes: dict[str, str]) -> SectionData:
+    params = {"term": banner_term(term, codes), "courseReferenceNumber": crn}
     try:
-        details = httpx.post(f"{BASE_URL}/searchResults/getClassDetails", data=params, timeout=10)
+        details = httpx.post(f"{base_url}/searchResults/getClassDetails", data=params, timeout=10)
         if details.status_code == 500:
             raise CourseNotFound(crn)
 
         details.raise_for_status()
         subject, number, title = parse_details(details.text)
         times = httpx.get(
-            f"{BASE_URL}/searchResults/getFacultyMeetingTimes", params=params, timeout=10
+            f"{base_url}/searchResults/getFacultyMeetingTimes", params=params, timeout=10
         )
         times.raise_for_status()
         subjects = httpx.get(
-            f"{BASE_URL}/classSearch/get_subject",
+            f"{base_url}/classSearch/get_subject",
             params={"term": params["term"], "searchTerm": subject, "offset": 1, "max": 10},
             timeout=10,
         )
         subjects.raise_for_status()
     except httpx.HTTPError as e:
         raise SourceUnavailable from e
-    dept = next((s["code"] for s in subjects.json() if s["description"] == subject), subject[:20])
+    dept = next(
+        (s["code"] for s in subjects.json() if html.unescape(s["description"]) == subject),
+        subject[:20],
+    )
     return SectionData(
         course_code=crn,
         dept=dept,

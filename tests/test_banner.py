@@ -4,10 +4,10 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app import anteater, ucr
+from app import anteater, banner
 from app.anteater import CourseNotFound
-from app.routers.schedule import get_fetcher
-from app.ucr import banner_term, parse_details, parse_meetings
+from app.banner import QUARTER_CODES, SEMESTER_CODES, banner_term, parse_details, parse_meetings
+from app.routers.schedule import FETCHERS, get_fetcher
 
 MEETINGS = {
     "fmt": [
@@ -44,6 +44,8 @@ MEETINGS = {
     ]
 }
 
+ucr = FETCHERS["ucr"]
+
 DETAILS = """
 <span id="subject">Computer Science</span>
 <span id="courseNumber" style="display:none;">010A</span>
@@ -52,11 +54,17 @@ DETAILS = """
 
 
 @pytest.mark.parametrize(
-    ("term", "code"),
-    [("2026-fall", "202640"), ("2027-winter", "202710"), ("2027-spring", "202720")],
+    ("term", "codes", "code"),
+    [
+        ("2026-fall", QUARTER_CODES, "202640"),
+        ("2027-winter", QUARTER_CODES, "202710"),
+        ("2027-spring", QUARTER_CODES, "202720"),
+        ("2026-fall", SEMESTER_CODES, "202630"),
+        ("2027-spring", SEMESTER_CODES, "202710"),
+    ],
 )
-def test_banner_term(term, code):
-    assert banner_term(term) == code
+def test_banner_term(term, codes, code):
+    assert banner_term(term, codes) == code
 
 
 def test_parse_meetings_expands_days_and_skips_online():
@@ -84,13 +92,13 @@ def fake_http(monkeypatch, details_status=200):
             )
         return httpx.Response(200, json=MEETINGS, request=request)
 
-    monkeypatch.setattr(ucr.httpx, "post", post)
-    monkeypatch.setattr(ucr.httpx, "get", get)
+    monkeypatch.setattr(banner.httpx, "post", post)
+    monkeypatch.setattr(banner.httpx, "get", get)
 
 
 def test_fetch_section(monkeypatch):
     fake_http(monkeypatch)
-    section = ucr.fetch_section("2026-fall", "30919")
+    section = ucr("2026-fall", "30919")
     assert (section.dept, section.number) == ("CS", "010A")
     assert len(section.meetings) == 2
 
@@ -98,7 +106,7 @@ def test_fetch_section(monkeypatch):
 def test_unknown_crn(monkeypatch):
     fake_http(monkeypatch, details_status=500)
     with pytest.raises(CourseNotFound):
-        ucr.fetch_section("2026-fall", "99999")
+        ucr("2026-fall", "99999")
 
 
 def test_each_campus_gets_its_own_lookup():
@@ -107,7 +115,8 @@ def test_each_campus_gets_its_own_lookup():
         return SimpleNamespace(campus=SimpleNamespace(slug=slug))
 
     assert get_fetcher(user("uci")) is anteater.fetch_section
-    assert get_fetcher(user("ucr")) is ucr.fetch_section
+    assert get_fetcher(user("ucr")).keywords["base_url"] == banner.UCR_URL
+    assert get_fetcher(user("ucm")).keywords["base_url"] == banner.UCM_URL
 
 
 def test_me_includes_the_campus(client, login):
@@ -126,3 +135,33 @@ def test_campuses_never_see_each_other(client, login):
     bob_id = client.get("/me", headers=ucr).json()["id"]
     assert client.get("/matches?weekday=0", headers=uci).json() == []
     assert client.get(f"/users/{bob_id}", headers=uci).status_code == 404
+
+
+def test_subjects_with_an_ampersand_get_their_code(monkeypatch):
+    request = httpx.Request("GET", "https://example.test")
+    details = DETAILS.replace("Computer Science<", "Computer Science &amp; Engineering<")
+
+    def post(url, **kwargs):
+        return httpx.Response(200, text=details, request=request)
+
+    def get(url, **kwargs):
+        if url.endswith("get_subject"):
+            subject = {"code": "CSE", "description": "Computer Science &amp; Engineering"}
+            return httpx.Response(200, json=[subject], request=request)
+        return httpx.Response(200, json=MEETINGS, request=request)
+
+    monkeypatch.setattr(banner.httpx, "post", post)
+    monkeypatch.setattr(banner.httpx, "get", get)
+    assert ucr("2026-fall", "30919").dept == "CSE"
+
+
+def test_three_campuses_stay_apart(client, login):
+    students = [login(e) for e in ["alice@uci.edu", "bob@ucr.edu", "cam@ucmerced.edu"]]
+    for headers, name in zip(students, ["Alice", "Bob", "Cam"], strict=True):
+        client.patch("/me", headers=headers, json={"display_name": name})
+        client.post("/schedule/courses", headers=headers, json={"course_code": "34000"})
+        client.post("/schedule/courses", headers=headers, json={"course_code": "44000"})
+
+    for headers in students:
+        assert client.get("/matches?weekday=0", headers=headers).json() == []
+    assert client.get("/me", headers=students[2]).json()["campus"]["slug"] == "ucm"

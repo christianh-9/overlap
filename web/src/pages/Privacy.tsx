@@ -52,8 +52,9 @@ export default function Privacy() {
           your data only to run Overlap.
         </p>
         <p className="mt-3">
-          Class times come from Anteater API by ICSSC for UCI and from UCR's public class search.
-          Only the section number you enter is sent to them, never anything about you.
+          Class times come from Anteater API by ICSSC for UCI, and from the public class searches
+          at UCR and UC Merced. Only the section number you enter is sent to them, never anything
+          about you.
         </p>
       </Part>
 
@@ -82,7 +83,7 @@ export default function Privacy() {
         </p>
         <p className="mt-3">
           Overlap is an independent student project. It isn't affiliated with or endorsed by UC
-          Irvine or UC Riverside.
+          Irvine, UC Riverside, or UC Merced.
         </p>
       </Part>
     </article>

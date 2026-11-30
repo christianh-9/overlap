@@ -85,5 +85,7 @@ def test_profile_rejects_null_for_required_fields(client, login, field):
     assert response.json()["detail"][0]["loc"] == ["body", field]
 
 
-def test_term_endpoint(client):
-    assert client.get("/term").json() == {"term": "2026-fall", "label": "Fall 2026"}
+def test_term_endpoint(client, login):
+    alice = login("alice@uci.edu")
+    assert client.get("/term", headers=alice).json() == {"term": "2026-fall", "label": "Fall 2026"}
+    assert client.get("/term").status_code == 401

@@ -6,7 +6,7 @@ import { errorMessage, unwrap } from '../api/errors'
 import SubmitButton from '../components/SubmitButton'
 import Waking from '../components/Waking'
 
-const DOMAINS = ['uci.edu', 'ucr.edu']
+const DOMAINS = ['uci.edu', 'ucr.edu', 'ucmerced.edu']
 
 export default function SignIn() {
   const navigate = useNavigate()
@@ -43,7 +43,7 @@ export default function SignIn() {
     event.preventDefault()
     const address = email.trim().toLowerCase()
     if (!DOMAINS.some((domain) => address.endsWith(`@${domain}`))) {
-      setLocalError('Use your @uci.edu or @ucr.edu email address.')
+      setLocalError('Use your UC Irvine, UC Riverside, or UC Merced email address.')
       return
     }
     setLocalError(null)
@@ -113,7 +113,7 @@ export default function SignIn() {
                 type="email"
                 inputMode="email"
                 autoComplete="email"
-                placeholder="you@uci.edu or you@ucr.edu"
+                placeholder="you@school.edu"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={error ? true : undefined}

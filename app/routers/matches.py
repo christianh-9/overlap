@@ -26,7 +26,7 @@ def matches(
 ):
     if weekday is None:
         weekday = datetime.now(ZoneInfo(settings.timezone)).weekday()
-    term = current_term()
+    term = current_term(me.campus)
 
     rows = db.execute(
         select(Enrollment.user_id, Meeting.start_time, Meeting.end_time)

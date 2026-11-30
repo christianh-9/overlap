@@ -6,8 +6,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth import current_user
 from app.config import settings
 from app.db import SessionLocal, get_db
+from app.models import User
 from app.routers import activities, admin, auth, matches, profiles, schedule, waves
 from app.schemas import TermOut
 from app.seed import seed_campuses
@@ -48,6 +50,6 @@ def health(db: Session = Depends(get_db)):
 
 
 @app.get("/term", response_model=TermOut)
-def term():
-    current = current_term()
+def term(me: User = Depends(current_user)):
+    current = current_term(me.campus)
     return TermOut(term=current, label=term_label(current))
