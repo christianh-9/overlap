@@ -8,6 +8,7 @@ import { dayRanges, hoursOn, scheduleDays, useCampusHours, useSchedule } from '.
 import { useTerm } from '../api/term'
 import Avatar from '../components/Avatar'
 import DayPicker from '../components/DayPicker'
+import FreeNow from '../components/FreeNow'
 import { LoadError, Loading } from '../components/QueryStatus'
 import TimeStrip, { TimeTicks } from '../components/TimeStrip'
 import Waking from '../components/Waking'
@@ -57,9 +58,12 @@ export default function Matches() {
 
   if (courses.length === 0 && !campusHours?.length) {
     return (
-      <section className="pt-4 pb-16 lg:pt-10">
+      <section className="max-w-xl pt-4 pb-16 lg:pt-10">
         <h1 className="text-3xl leading-tight font-bold">Matches</h1>
-        <p className="mt-6 max-w-md rounded-card border border-dashed border-moss p-5 text-moss">
+        <div className="mt-6">
+          <FreeNow />
+        </div>
+        <p className="max-w-md rounded-card border border-dashed border-moss p-5 text-moss">
           Add your classes first. Matches come from the gaps between them.
         </p>
         <Link
@@ -120,53 +124,56 @@ export default function Matches() {
         </p>
       </section>
 
-      <section aria-label={`Matches for ${dayName}`} className="mt-10 lg:mt-0">
-        {busy.length === 0 && !campus ? (
-          <Empty>
-            You don't have classes on {dayName}. Pick another day, or add on-campus hours on{' '}
-            <Link to="/schedule" className="text-ink underline underline-offset-4">
-              Schedule
-            </Link>
-            .
-          </Empty>
-        ) : free.length === 0 ? (
-          <Empty>
-            {campus
-              ? `You don't have 30 free minutes on campus on ${dayName}, so there's no time to match.`
-              : `Your classes on ${dayName} don't leave a gap of 30 minutes or more, so there's no free time to match.`}
-          </Empty>
-        ) : matches.isPending ? (
-          <div>
-            <p className="font-bold">Finding people free when you are...</p>
-            <div className="mt-2">
-              <Waking active paused={matches.isPaused} />
+      <div className="mt-10 lg:mt-0">
+        {day === today && <FreeNow />}
+        <section aria-label={`Matches for ${dayName}`}>
+          {busy.length === 0 && !campus ? (
+            <Empty>
+              You don't have classes on {dayName}. Pick another day, or add on-campus hours on{' '}
+              <Link to="/schedule" className="text-ink underline underline-offset-4">
+                Schedule
+              </Link>
+              .
+            </Empty>
+          ) : free.length === 0 ? (
+            <Empty>
+              {campus
+                ? `You don't have 30 free minutes on campus on ${dayName}, so there's no time to match.`
+                : `Your classes on ${dayName} don't leave a gap of 30 minutes or more, so there's no free time to match.`}
+            </Empty>
+          ) : matches.isPending ? (
+            <div>
+              <p className="font-bold">Finding people free when you are...</p>
+              <div className="mt-2">
+                <Waking active paused={matches.isPaused} />
+              </div>
             </div>
-          </div>
-        ) : matches.isError ? (
-          <LoadError
-            title="Couldn't load matches"
-            error={matches.error}
-            onRetry={() => matches.refetch()}
-          />
-        ) : matches.data.length === 0 ? (
-          <Empty>
-            Nobody else {term ? `with ${term} classes ` : ''}is free during your gaps on{' '}
-            {dayName} yet. Check another day, or{' '}
-            <Link to="/activities" className="text-ink underline underline-offset-4">
-              browse meetups
-            </Link>
-            .
-          </Empty>
-        ) : (
-          <MatchList
-            matches={matches.data}
-            day={day}
-            axis={axis}
-            busy={busy}
-            now={nowMinutes}
-          />
-        )}
-      </section>
+          ) : matches.isError ? (
+            <LoadError
+              title="Couldn't load matches"
+              error={matches.error}
+              onRetry={() => matches.refetch()}
+            />
+          ) : matches.data.length === 0 ? (
+            <Empty>
+              Nobody else {term ? `with ${term} classes ` : ''}is free during your gaps on{' '}
+              {dayName} yet. Check another day, or{' '}
+              <Link to="/activities" className="text-ink underline underline-offset-4">
+                browse meetups
+              </Link>
+              .
+            </Empty>
+          ) : (
+            <MatchList
+              matches={matches.data}
+              day={day}
+              axis={axis}
+              busy={busy}
+              now={nowMinutes}
+            />
+          )}
+        </section>
+      </div>
     </div>
   )
 }
