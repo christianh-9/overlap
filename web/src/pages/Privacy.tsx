@@ -20,6 +20,7 @@ export default function Privacy() {
           </li>
           <li>Your classes and the hours you're on campus, each quarter.</li>
           <li>Waves you send, with any note, and meetups you post or join.</li>
+          <li>Free now check-ins, until they end.</li>
           <li>People you've blocked, and reports you've made.</li>
           <li>
             When you request a sign-in code, the IP address it came from, used only to limit
@@ -36,6 +37,10 @@ export default function Privacy() {
           </li>
           <li>Your contact handle: only people you've both waved at.</li>
           <li>A note on your wave: only the person you waved at.</li>
+          <li>
+            A free now check-in, and the place if you add one: students at your campus, until it
+            ends.
+          </li>
           <li>Your email address: never shown to other students.</li>
           <li>Reports: only the person who runs Overlap, to review them.</li>
         </ul>
