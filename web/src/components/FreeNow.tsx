@@ -11,6 +11,8 @@ const DURATIONS = [
   { minutes: 30, label: '30 min' },
   { minutes: 60, label: '1 hour' },
   { minutes: 120, label: '2 hours' },
+  { minutes: 180, label: '3 hours' },
+  { minutes: 240, label: '4 hours' },
 ]
 
 function timeOf(until: string) {
