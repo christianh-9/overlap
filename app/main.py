@@ -10,7 +10,7 @@ from app.auth import current_user
 from app.config import settings
 from app.db import SessionLocal, get_db
 from app.models import User
-from app.routers import activities, admin, auth, matches, profiles, schedule, waves
+from app.routers import activities, admin, auth, checkins, matches, profiles, schedule, waves
 from app.schemas import TermOut
 from app.seed import seed_campuses
 from app.terms import current_term, term_label
@@ -38,6 +38,7 @@ app.include_router(matches.router)
 app.include_router(activities.router)
 app.include_router(waves.router)
 app.include_router(admin.router)
+app.include_router(checkins.router)
 
 
 @app.get("/health")
