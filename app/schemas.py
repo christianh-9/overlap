@@ -229,3 +229,34 @@ class AdminReportOut(ReportOut):
 
 class ResolveIn(BaseModel):
     action: Literal["dismiss", "remove_photo", "ban"]
+
+
+class CheckInIn(BaseModel):
+    minutes: int = Field(ge=15, le=240)
+    place: str | None = Field(None, max_length=60)
+
+    @field_validator("place")
+    @classmethod
+    def blank_is_none(cls, value):
+        if value is None:
+            return None
+        return value.strip() or None
+
+
+class CheckInOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    until: AwareDatetime
+    place: str | None
+
+
+class FreeNowOut(BaseModel):
+    profile: ProfileOut
+    until: AwareDatetime
+    place: str | None
+    waved: bool
+
+
+class CheckInsOut(BaseModel):
+    mine: CheckInOut | None
+    others: list[FreeNowOut]

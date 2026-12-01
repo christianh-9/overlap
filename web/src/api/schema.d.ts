@@ -402,6 +402,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/checkins/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Check In */
+        put: operations["check_in_checkins_me_put"];
+        post?: never;
+        /** End Check In */
+        delete: operations["end_check_in_checkins_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Free Now */
+        get: operations["free_now_checkins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -546,6 +581,29 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** CheckInIn */
+        CheckInIn: {
+            /** Minutes */
+            minutes: number;
+            /** Place */
+            place?: string | null;
+        };
+        /** CheckInOut */
+        CheckInOut: {
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+            /** Place */
+            place: string | null;
+        };
+        /** CheckInsOut */
+        CheckInsOut: {
+            mine: components["schemas"]["CheckInOut"] | null;
+            /** Others */
+            others: components["schemas"]["FreeNowOut"][];
+        };
         /** CodeRequest */
         CodeRequest: {
             /**
@@ -598,6 +656,19 @@ export interface components {
             title: string;
             /** Meetings */
             meetings: components["schemas"]["MeetingOut"][];
+        };
+        /** FreeNowOut */
+        FreeNowOut: {
+            profile: components["schemas"]["ProfileOut"];
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+            /** Place */
+            place: string | null;
+            /** Waved */
+            waved: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1651,6 +1722,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_in_checkins_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_check_in_checkins_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    free_now_checkins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInsOut"];
                 };
             };
         };
