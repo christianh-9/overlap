@@ -8,7 +8,10 @@ export default function Privacy() {
     <article className="max-w-2xl pt-4 pb-16 lg:pt-10">
       <h1 className="text-3xl leading-tight font-bold">Privacy</h1>
       <p className="mt-2 text-moss">
-        What Overlap stores, who can see it, and how to delete it. Last updated November 2026.
+        What Overlap stores, who can see it, and how to delete it. Last updated December 2026.
+      </p>
+      <p className="mt-3 text-moss">
+        Overlap is for college students. It isn't meant for anyone under 13.
       </p>
 
       <Part title="What we store">
