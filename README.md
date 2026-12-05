@@ -24,7 +24,7 @@ Students only ever see others at their own campus.
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic, and Postgres. Sign-in is by emailed code, with no passwords.
 - **Frontend:** React, Vite, TypeScript, Tailwind, and TanStack Query. API types are generated from the backend's OpenAPI schema, so the two can't drift apart.
 - **Course data:** [Anteater API](https://docs.icssc.club/docs/developer/anteaterapi) for UCI, and the public class searches at UCR and UC Merced.
-- **Services:** Render (API), Vercel (site), Neon (database), AWS S3 (photos), and Resend (email).
+- **Services:** Vercel (site and API), Neon (database), AWS S3 (photos), and Resend (email).
 - **Checks:** every pull request runs backend tests and lint, frontend lint, type check, tests, and build, and confirms the generated API types are current.
 
 ## Run it locally
@@ -118,6 +118,18 @@ The backend reads these from the environment, or from `.env` locally. `.env.exam
 The frontend needs one: `VITE_API_URL`, the API's address.
 
 Production refuses to start without a real `JWT_SECRET` and `RESEND_API_KEY`.
+
+## Deploying
+
+The site and the API are two Vercel projects on this repo: the site uses `web/` as its root, and the API uses the repo root, where Vercel finds `app/main.py`. Both deploy when `main` changes.
+
+Vercel doesn't run migrations. Before merging a change that adds one, run it against the production database with Neon's direct connection string:
+
+```
+DATABASE_URL=<neon url> uv run alembic upgrade head
+```
+
+The API itself uses Neon's pooled connection string (the host with `-pooler`), since each running copy opens its own connections.
 
 ## Adding a campus
 
