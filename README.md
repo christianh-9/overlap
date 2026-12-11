@@ -79,7 +79,7 @@ After changing the API, run `npm run gen:api` in `web/` and commit the updated `
 
 ```
 app/            backend
-  routers/      API endpoints: auth, profiles, schedule, matches, waves, activities, admin
+  routers/      API endpoints: auth, profiles, schedule, matches, waves, activities, check-ins, admin
   anteater.py   UCI course lookup
   banner.py     UCR and UC Merced course lookup
   matching.py   free time and overlap
